@@ -81,7 +81,7 @@ JSON SCHEMA:
 """
 
 
-def _build_source_index(hits: list[RawSearchHit], max_sources: int = 22) -> tuple[list[SourceItem], str]:
+def _build_source_index(hits: list[RawSearchHit], max_sources: int = 16) -> tuple[list[SourceItem], str]:
     """Convert raw search hits into numbered SourceItem records and an LLM evidence prompt."""
     selected = hits[:max_sources]
     sources: list[SourceItem] = []
@@ -108,7 +108,7 @@ def _build_source_index(hits: list[RawSearchHit], max_sources: int = 22) -> tupl
         if hit.extracted_contacts:
             lines.append(f"Extracted Contact Links: {', '.join(hit.extracted_contacts)}")
         if hit.page_excerpt:
-            lines.append(f"Page Excerpt: {hit.page_excerpt}")
+            lines.append(f"Page Excerpt: {hit.page_excerpt[:1400]}")
         evidence_blocks.append("\n".join(lines))
 
     return sources, "\n\n---\n\n".join(evidence_blocks)
@@ -151,6 +151,7 @@ async def _call_llm(
     payload: dict[str, Any] = {
         "model": config.llm_model,
         "temperature": 0.15,
+        "max_tokens": 2200,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
@@ -161,10 +162,10 @@ async def _call_llm(
 
     endpoint = f"{config.llm_base_url}/chat/completions"
     async with httpx.AsyncClient() as client:
-        resp = await client.post(endpoint, headers=headers, json=payload, timeout=60.0)
+        resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
         if resp.status_code == 400 and "response_format" in resp.text.lower():
             payload.pop("response_format", None)
-            resp = await client.post(endpoint, headers=headers, json=payload, timeout=60.0)
+            resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
 
         if resp.status_code in (401, 403):
             raise ValueError("LLM API authentication failed. Check OPENROUTER_API_KEY / LLM API key.")

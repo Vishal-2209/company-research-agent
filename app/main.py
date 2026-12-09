@@ -119,7 +119,11 @@ async def research_company_stream(payload: ResearchRequest) -> StreamingResponse
         task = asyncio.create_task(worker())
         try:
             while True:
-                item = await queue.get()
+                try:
+                    item = await asyncio.wait_for(queue.get(), timeout=5.0)
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
                 if item is None:
                     break
                 yield f"event: {item['event']}\ndata: {json.dumps(item['data'])}\n\n"
