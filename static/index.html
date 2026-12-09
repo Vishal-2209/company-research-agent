@@ -611,11 +611,13 @@
 
         while (true) {
           const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          if (value) {
+            buffer += decoder.decode(value, { stream: true });
+          }
 
-          const blocks = buffer.split("\n\n");
-          buffer = blocks.pop() || "";
+          const normalized = buffer.replace(/\r\n/g, "\n");
+          const blocks = normalized.split("\n\n");
+          buffer = done ? "" : (blocks.pop() || "");
 
           for (const block of blocks) {
             const lines = block.split("\n");
@@ -636,6 +638,7 @@
               throw new Error(parsed.detail || "Agent failed.");
             }
           }
+          if (done) break;
         }
       } catch (err) {
         document.getElementById("errorMessage").textContent = err.message || String(err);

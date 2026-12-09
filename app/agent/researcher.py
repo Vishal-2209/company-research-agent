@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from datetime import datetime, timezone
@@ -171,12 +172,18 @@ async def _call_llm(
                 payload.pop("response_format", None)
 
             try:
-                resp = await client.post(endpoint, headers=headers, json=payload, timeout=40.0)
+                resp = await asyncio.wait_for(
+                    client.post(endpoint, headers=headers, json=payload, timeout=35.0),
+                    timeout=35.0,
+                )
                 if resp.status_code == 400 and "response_format" in resp.text.lower():
                     payload.pop("response_format", None)
                     base_payload.pop("response_format", None)
-                    resp = await client.post(endpoint, headers=headers, json=payload, timeout=40.0)
-            except httpx.TimeoutException as exc:
+                    resp = await asyncio.wait_for(
+                        client.post(endpoint, headers=headers, json=payload, timeout=35.0),
+                        timeout=35.0,
+                    )
+            except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                 last_error = ValueError(f"LLM request timed out: {exc}")
                 continue
 
