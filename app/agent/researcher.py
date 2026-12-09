@@ -114,8 +114,10 @@ def _build_source_index(hits: list[RawSearchHit], max_sources: int = 16) -> tupl
     return sources, "\n\n---\n\n".join(evidence_blocks)
 
 
-def _extract_json_object(raw_text: str) -> dict[str, Any]:
+def _extract_json_object(raw_text: str | None) -> dict[str, Any]:
     """Parse JSON from an LLM response, stripping markdown code fences if present."""
+    if not raw_text or not isinstance(raw_text, str) or not raw_text.strip():
+        raise ValueError("LLM returned empty content.")
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
@@ -135,7 +137,7 @@ async def _call_llm(
     meeting_context: str | None,
     evidence_text: str,
 ) -> dict[str, Any]:
-    """Call OpenRouter / OpenAI-compatible chat completions endpoint."""
+    """Call OpenRouter / OpenAI-compatible chat completions endpoint with retry on empty output."""
     user_prompt = (
         f"Target Company: {company_name}\n"
         f"First-Meeting Context: {meeting_context or 'General B2B discovery / partnership introduction'}\n\n"
@@ -145,36 +147,61 @@ async def _call_llm(
     headers = {
         "Authorization": f"Bearer {config.llm_api_key}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://company-research-agent.vercel.app",
+        "HTTP-Referer": "https://fuelon-assignment.va7.dev",
         "X-Title": "Company Research Agent",
     }
-    payload: dict[str, Any] = {
+    base_payload: dict[str, Any] = {
         "model": config.llm_model,
         "temperature": 0.15,
-        "max_tokens": 2200,
+        "max_tokens": 4000,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
+        "response_format": {"type": "json_object"},
     }
-    # Use json_object mode when supported; fall back cleanly if a provider rejects it.
-    payload["response_format"] = {"type": "json_object"}
 
     endpoint = f"{config.llm_base_url}/chat/completions"
+    last_error: Exception | None = None
+
     async with httpx.AsyncClient() as client:
-        resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
-        if resp.status_code == 400 and "response_format" in resp.text.lower():
-            payload.pop("response_format", None)
+        for attempt in range(3):
+            payload = dict(base_payload)
+            if attempt >= 2:
+                payload.pop("response_format", None)
+
             resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
+            if resp.status_code == 400 and "response_format" in resp.text.lower():
+                payload.pop("response_format", None)
+                base_payload.pop("response_format", None)
+                resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
 
-        if resp.status_code in (401, 403):
-            raise ValueError("LLM API authentication failed. Check OPENROUTER_API_KEY / LLM API key.")
-        if resp.status_code >= 400:
-            raise ValueError(f"LLM API error ({resp.status_code}): {resp.text[:300]}")
+            if resp.status_code in (401, 403):
+                raise ValueError("LLM API authentication failed. Check OPENROUTER_API_KEY / LLM API key.")
+            if resp.status_code >= 400:
+                last_error = ValueError(f"LLM API error ({resp.status_code}): {resp.text[:300]}")
+                continue
 
-        body = resp.json()
-        content = body["choices"][0]["message"]["content"]
-        return _extract_json_object(content)
+            body = resp.json()
+            if "error" in body:
+                err_msg = body["error"].get("message") if isinstance(body["error"], dict) else str(body["error"])
+                last_error = ValueError(f"LLM provider error: {err_msg}")
+                continue
+
+            choices = body.get("choices") or []
+            if not choices:
+                last_error = ValueError("LLM returned no choices.")
+                continue
+
+            message = choices[0].get("message") or {}
+            content = message.get("content")
+            try:
+                return _extract_json_object(content)
+            except ValueError as exc:
+                last_error = exc
+                continue
+
+    raise last_error or ValueError("LLM failed to return a valid JSON brief.")
 
 
 def _filter_source_ids(

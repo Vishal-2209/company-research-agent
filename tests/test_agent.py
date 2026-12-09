@@ -267,3 +267,14 @@ def test_sse_streaming_endpoint() -> None:
     assert "event: progress" in body
     assert "event: result" in body
     assert "FuelON Bharat" in body
+
+
+def test_extract_json_object_handles_none_and_fences() -> None:
+    import pytest
+    from app.agent.researcher import _extract_json_object
+
+    with pytest.raises(ValueError, match="empty content"):
+        _extract_json_object(None)
+
+    parsed = _extract_json_object('```json\n{"overview": {"text": "ok", "source_ids": [1]}}\n```')
+    assert parsed["overview"]["text"] == "ok"
