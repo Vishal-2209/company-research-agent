@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Research Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .brief-card { box-shadow: none !important; border-color: #cbd5e1 !important; }
+    }
+    .source-highlight {
+      background-color: #eff6ff !important;
+      border-color: #3b82f6 !important;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Navigation -->
+  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
+          CR
+        </div>
+        <div>
+          <span class="font-semibold text-slate-900 text-sm sm:text-base">Company Research Agent</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            Serper + OpenRouter
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="openSheetBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition"
+        >
+          <span>Saved Sheet</span>
+          <span id="sheetCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-900 text-white text-xs">0</span>
+        </button>
+
+        <button
+          id="openSettingsBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition"
+        >
+          <span id="configStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>API Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Search / Research Hero -->
+    <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
+      <div class="max-w-3xl">
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          Instant One-Page Company Briefs
+        </h1>
+        <p class="text-sm text-slate-600 mt-1">
+          Enter any company name. The agent searches the live web and recent news, inspects public company pages,
+          identifies decision-makers and contact channels, suggests three meeting talking points, and verifies every citation URL.
+        </p>
+      </div>
+
+      <form id="researchForm" class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-5">
+          <label for="companyInput" class="block text-xs font-medium text-slate-700 mb-1">Company Name *</label>
+          <input
+            id="companyInput"
+            type="text"
+            required
+            placeholder="e.g., FuelON Bharat, Razorpay, Zoho"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+          />
+        </div>
+        <div class="sm:col-span-5">
+          <label for="contextInput" class="block text-xs font-medium text-slate-700 mb-1">
+            First-Meeting Context <span class="text-slate-400 font-normal">(optional)</span>
+          </label>
+          <input
+            id="contextInput"
+            type="text"
+            placeholder="e.g., Pitching B2B digital fuel credit / fleet payments"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+          />
+        </div>
+        <div class="sm:col-span-2 flex items-end">
+          <button
+            id="submitBtn"
+            type="submit"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-sm font-semibold transition cursor-pointer"
+          >
+            Research
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <span>Try:</span>
+        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="FuelON Bharat">FuelON Bharat</button>
+        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="Razorpay">Razorpay</button>
+        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="Zoho Corporation">Zoho Corporation</button>
+        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="Blue Dart Express">Blue Dart Express</button>
+      </div>
+    </section>
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="hidden no-print mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="font-semibold">Research failed</p>
+          <p id="errorMessage" class="mt-0.5 text-red-700"></p>
+        </div>
+        <button type="button" onclick="document.getElementById('errorBanner').classList.add('hidden')" class="text-xs font-medium text-red-600 hover:underline">
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Agent Progress -->
+    <section id="progressPanel" class="hidden no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-3 h-3 rounded-full bg-blue-600 animate-pulse"></span>
+          <h2 class="text-sm font-semibold text-slate-900">Agent Running Live Research</h2>
+        </div>
+        <span id="progressStageBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Starting</span>
+      </div>
+      <p id="progressMessage" class="text-sm text-slate-600 mb-4">Initializing search plan...</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div data-step="planning" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">1. Plan Queries</div>
+        <div data-step="searching" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">2. Serper Search</div>
+        <div data-step="reading" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">3. Inspect Pages</div>
+        <div data-step="synthesizing" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">4. Verify & Brief</div>
+      </div>
+    </section>
+
+    <!-- One-Page Brief Output -->
+    <article id="briefContainer" class="hidden space-y-5">
+      <!-- Brief Header & Actions -->
+      <div class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
+                One-Page Executive Brief
+              </span>
+              <span id="briefMetaBadge" class="text-xs text-slate-500"></span>
+            </div>
+            <h2 id="briefCompanyTitle" class="text-2xl font-bold text-slate-900 mt-2"></h2>
+            <p id="briefContextLabel" class="text-xs text-slate-500 mt-1 hidden"></p>
+          </div>
+
+          <div class="no-print flex flex-wrap gap-2">
+            <button
+              id="exportPdfBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition"
+            >
+              Export PDF
+            </button>
+            <button
+              id="exportXlsxBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition"
+            >
+              Export Excel (.xlsx)
+            </button>
+            <button
+              id="exportCsvBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition"
+            >
+              Export CSV
+            </button>
+            <button
+              id="pushGoogleSheetBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium transition"
+            >
+              Push to Google Sheet
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1: Company Profile & Recent News -->
+      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
+          1. What the Company Does, Size, Locations & Recent News
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div class="md:col-span-2 rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="text-xs font-semibold text-slate-500 uppercase mb-1.5">Overview</div>
+            <p id="overviewText" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase mb-1">Size & Scale</div>
+              <p id="sizeText" class="text-sm text-slate-800 leading-relaxed"></p>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <div class="text-xs font-semibold text-slate-500 uppercase mb-1">Locations</div>
+              <ul id="locationsList" class="text-sm text-slate-800 space-y-1.5"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-slate-500 uppercase mb-2.5">Recent News</div>
+          <div id="newsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- Section 2: Decision-Makers & Public Contacts -->
+      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
+          2. Publicly Listed Key Decision-Makers & Contact Details
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <div class="text-xs font-semibold text-slate-500 uppercase mb-2">Key Decision-Makers</div>
+            <div id="decisionMakersList" class="space-y-2.5"></div>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500 uppercase mb-2">Public Contact Details</div>
+            <div id="contactDetailsList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: 3 Suggested Talking Points -->
+      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
+          3. Three Suggested Talking Points for a First Meeting
+        </h3>
+        <div id="talkingPointsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Section 4: Verified Sources -->
+      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+            4. Verified Source Links
+          </h3>
+          <span id="citationStats" class="text-xs text-slate-500"></span>
+        </div>
+        <ol id="sourcesList" class="space-y-2 text-xs sm:text-sm"></ol>
+      </section>
+    </article>
+  </main>
+
+  <!-- Saved Research Sheet Modal -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-5xl max-h-[85vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Saved Research Sheet</h3>
+          <p class="text-xs text-slate-500">Every researched company is stored locally as a structured row ready for Excel or CSV export.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportAllXlsxBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Export All (.xlsx)</button>
+          <button id="exportAllCsvBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium">Export All (.csv)</button>
+          <button id="clearSheetBtn" type="button" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-medium">Clear</button>
+          <button id="closeSheetBtn" type="button" class="px-2.5 py-1.5 text-slate-500 hover:text-slate-800 text-sm font-semibold">✕</button>
+        </div>
+      </div>
+      <div class="p-5 overflow-auto flex-1">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 pr-3 font-semibold">Company</th>
+              <th class="py-2 pr-3 font-semibold">Overview</th>
+              <th class="py-2 pr-3 font-semibold">Decision Makers</th>
+              <th class="py-2 pr-3 font-semibold">Sources</th>
+              <th class="py-2 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sheetTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+        <p id="sheetEmptyMsg" class="hidden text-center text-sm text-slate-500 py-10">
+          No researched companies saved yet. Run a search to populate your sheet!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-slate-900">API & Sheet Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="text-slate-500 hover:text-slate-800 font-semibold">✕</button>
+      </div>
+      <p id="serverStatusText" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4"></p>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Serper API Key (optional override)</label>
+          <input id="cfgSerperKey" type="password" placeholder="Leave blank to use server SERPER_API_KEY" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">OpenRouter / OpenAI API Key (optional override)</label>
+          <input id="cfgLlmKey" type="password" placeholder="Leave blank to use server OPENROUTER_API_KEY" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">LLM Base URL</label>
+            <input id="cfgBaseUrl" type="text" placeholder="https://openrouter.ai/api/v1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Model</label>
+            <input id="cfgModel" type="text" placeholder="google/gemini-2.5-flash" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Google Apps Script Webhook URL (optional)</label>
+          <input id="cfgWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+          Save in Browser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_BRIEFS_KEY = "company_research_sheet_v1";
+    const STORAGE_SETTINGS_KEY = "company_research_settings_v1";
+
+    let currentBrief = null;
+    let serverHealth = null;
+
+    function loadSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSettings(obj) {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(obj));
+    }
+
+    function loadSavedBriefs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_BRIEFS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBriefToSheet(brief) {
+      const list = loadSavedBriefs().filter(
+        (b) => b.company_name.toLowerCase() !== brief.company_name.toLowerCase()
+      );
+      list.unshift(brief);
+      localStorage.setItem(STORAGE_BRIEFS_KEY, JSON.stringify(list.slice(0, 50)));
+      updateSheetBadge();
+    }
+
+    function updateSheetBadge() {
+      document.getElementById("sheetCountBadge").textContent = String(loadSavedBriefs().length);
+    }
+
+    async function fetchHealth() {
+      try {
+        const res = await fetch("/api/health");
+        serverHealth = await res.json();
+        const settings = loadSettings();
+        const hasSerper = serverHealth.serper_configured || Boolean(settings.serper_api_key);
+        const hasLlm = serverHealth.llm_configured || Boolean(settings.llm_api_key);
+        const dot = document.getElementById("configStatusDot");
+        dot.className = "w-2 h-2 rounded-full " + (hasSerper && hasLlm ? "bg-emerald-500" : "bg-amber-500");
+
+        document.getElementById("serverStatusText").innerHTML =
+          `Server env status — Serper: <b>${serverHealth.serper_configured ? "Configured" : "Not set"}</b> | ` +
+          `LLM: <b>${serverHealth.llm_configured ? "Configured" : "Not set"}</b> | ` +
+          `Default model: <code>${escapeHtml(serverHealth.default_model || "")}</code>`;
+      } catch {
+        // Ignore transient health errors
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function citationPills(ids) {
+      if (!ids || !ids.length) return "";
+      return ids
+        .map(
+          (id) =>
+            `<button type="button" onclick="highlightSource(${id})" class="inline-flex items-center ml-1 px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold align-baseline cursor-pointer">[${id}]</button>`
+        )
+        .join("");
+    }
+
+    window.highlightSource = function (id) {
+      const el = document.getElementById(`source-item-${id}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("source-highlight");
+      setTimeout(() => el.classList.remove("source-highlight"), 2200);
+    };
+
+    function renderBrief(brief) {
+      currentBrief = brief;
+      document.getElementById("briefContainer").classList.remove("hidden");
+      document.getElementById("briefCompanyTitle").textContent = brief.company_name;
+
+      const dateStr = (brief.generated_at || "").slice(0, 16).replace("T", " ") + " UTC";
+      const modelUsed = brief.metadata?.model_used || "";
+      document.getElementById("briefMetaBadge").textContent =
+        `${dateStr} • ${brief.sources.length} sources • ${modelUsed}`;
+
+      const ctxEl = document.getElementById("briefContextLabel");
+      if (brief.meeting_context) {
+        ctxEl.textContent = `Meeting context: ${brief.meeting_context}`;
+        ctxEl.classList.remove("hidden");
+      } else {
+        ctxEl.classList.add("hidden");
+      }
+
+      document.getElementById("overviewText").innerHTML =
+        escapeHtml(brief.overview.text) + citationPills(brief.overview.source_ids);
+      document.getElementById("sizeText").innerHTML =
+        escapeHtml(brief.size.text) + citationPills(brief.size.source_ids);
+
+      const locList = document.getElementById("locationsList");
+      locList.innerHTML = (brief.locations || [])
+        .map((loc) => `<li>• ${escapeHtml(loc.text)}${citationPills(loc.source_ids)}</li>`)
+        .join("");
+
+      const newsList = document.getElementById("newsList");
+      if (brief.recent_news && brief.recent_news.length) {
+        newsList.innerHTML = brief.recent_news
+          .map((item) => {
+            const pill = item.source_id ? citationPills([item.source_id]) : "";
+            const titleHtml = item.url
+              ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(item.title)}</a>`
+              : `<span class="font-semibold text-slate-900">${escapeHtml(item.title)}</span>`;
+            const dateBadge = item.date
+              ? `<span class="text-[11px] font-medium text-slate-500">${escapeHtml(item.date)}</span>`
+              : "";
+            return `
+              <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/70">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-sm leading-snug">${titleHtml}${pill}</div>
+                </div>
+                ${dateBadge ? `<div class="mt-1">${dateBadge}</div>` : ""}
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(item.summary)}</p>
+              </div>`;
+          })
+          .join("");
+      } else {
+        newsList.innerHTML = `<p class="text-sm text-slate-500">No recent news articles found in retrieved sources.</p>`;
+      }
+
+      const dmList = document.getElementById("decisionMakersList");
+      if (brief.decision_makers && brief.decision_makers.length) {
+        dmList.innerHTML = brief.decision_makers
+          .map((dm) => {
+            const pill = dm.source_id ? citationPills([dm.source_id]) : "";
+            const link = dm.url
+              ? `<a href="${escapeHtml(dm.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline ml-2">Source ↗</a>`
+              : "";
+            return `
+              <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/70">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-sm text-slate-900">${escapeHtml(dm.name)}${pill}</span>
+                  ${link}
+                </div>
+                <div class="text-xs font-medium text-blue-700 mt-0.5">${escapeHtml(dm.role)}</div>
+                ${dm.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(dm.notes)}</p>` : ""}
+              </div>`;
+          })
+          .join("");
+      } else {
+        dmList.innerHTML = `<p class="text-sm text-slate-500">No decision-makers publicly listed in retrieved sources.</p>`;
+      }
+
+      const cdList = document.getElementById("contactDetailsList");
+      if (brief.contact_details && brief.contact_details.length) {
+        cdList.innerHTML = brief.contact_details
+          .map((cd) => {
+            const pill = cd.source_id ? citationPills([cd.source_id]) : "";
+            const isUrl = /^https?:\/\//i.test(cd.value);
+            const valHtml = isUrl
+              ? `<a href="${escapeHtml(cd.value)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline break-all">${escapeHtml(cd.value)}</a>`
+              : `<span class="text-slate-800 break-all">${escapeHtml(cd.value)}</span>`;
+            return `
+              <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 bg-slate-50/70 text-xs sm:text-sm">
+                <span class="font-semibold text-slate-600 shrink-0">${escapeHtml(cd.label)}</span>
+                <div class="text-right">${valHtml}${pill}</div>
+              </div>`;
+          })
+          .join("");
+      } else {
+        cdList.innerHTML = `<p class="text-sm text-slate-500">No public contact details found in retrieved sources.</p>`;
+      }
+
+      const tpList = document.getElementById("talkingPointsList");
+      tpList.innerHTML = (brief.talking_points || [])
+        .map(
+          (tp, idx) => `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold text-blue-700 uppercase mb-1">Talking Point ${idx + 1}</div>
+              <h4 class="font-semibold text-sm text-slate-900 leading-snug">${escapeHtml(tp.title)}</h4>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escapeHtml(tp.rationale)}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 text-xs text-slate-500">
+              Grounded in: ${citationPills(tp.source_ids) || '<span class="text-slate-400">General</span>'}
+            </div>
+          </div>`
+        )
+        .join("");
+
+      const droppedCount = (brief.metadata?.dropped_unverified_urls || []).length;
+      document.getElementById("citationStats").textContent =
+        `${brief.metadata?.verified_citations_count ?? brief.sources.length} cited sources verified` +
+        (droppedCount ? ` (${droppedCount} unverified ref filtered)` : "");
+
+      const sourcesList = document.getElementById("sourcesList");
+      sourcesList.innerHTML = (brief.sources || [])
+        .map(
+          (src) => `
+          <li id="source-item-${src.id}" class="rounded-lg border border-slate-200 px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+            <div class="min-w-0">
+              <span class="font-bold text-slate-800 mr-1.5">[${src.id}]</span>
+              <span class="inline-block text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mr-1.5">${escapeHtml(src.source_type)}</span>
+              <span class="font-medium text-slate-800">${escapeHtml(src.title)}</span>
+              <span class="text-slate-400 ml-1">(${escapeHtml(src.domain)})</span>
+            </div>
+            <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline shrink-0">
+              Open link ↗
+            </a>
+          </li>`
+        )
+        .join("");
+    }
+
+    function setStepState(activeStage, message) {
+      const stages = ["planning", "searching", "reading", "synthesizing", "verifying"];
+      const activeIdx = stages.indexOf(activeStage);
+      document.getElementById("progressStageBadge").textContent = activeStage;
+      document.getElementById("progressMessage").textContent = message;
+
+      document.querySelectorAll(".step-pill").forEach((el) => {
+        const step = el.dataset.step;
+        const idx = stages.indexOf(step);
+        if (activeStage === "verifying" && step === "synthesizing") {
+          el.className = "step-pill rounded-lg border border-blue-300 px-3 py-2 bg-blue-50 text-blue-800 font-semibold";
+        } else if (idx < activeIdx) {
+          el.className = "step-pill rounded-lg border border-emerald-200 px-3 py-2 bg-emerald-50 text-emerald-800 font-medium";
+        } else if (idx === activeIdx) {
+          el.className = "step-pill rounded-lg border border-blue-300 px-3 py-2 bg-blue-50 text-blue-800 font-semibold";
+        } else {
+          el.className = "step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium";
+        }
+      });
+    }
+
+    async function runResearch(companyName, meetingContext) {
+      const errorBanner = document.getElementById("errorBanner");
+      const progressPanel = document.getElementById("progressPanel");
+      const submitBtn = document.getElementById("submitBtn");
+
+      errorBanner.classList.add("hidden");
+      progressPanel.classList.remove("hidden");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Researching...";
+      setStepState("planning", `Starting research agent for "${companyName}"...`);
+
+      const settings = loadSettings();
+      const payload = {
+        company_name: companyName,
+        meeting_context: meetingContext || null,
+        serper_api_key: settings.serper_api_key || null,
+        llm_api_key: settings.llm_api_key || null,
+        llm_base_url: settings.llm_base_url || null,
+        llm_model: settings.llm_model || null,
+      };
+
+      try {
+        const response = await fetch("/api/research/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok || !response.body) {
+          const err = await response.json().catch(() => ({ detail: "Request failed." }));
+          throw new Error(err.detail || "Research request failed.");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const blocks = buffer.split("\n\n");
+          buffer = blocks.pop() || "";
+
+          for (const block of blocks) {
+            const lines = block.split("\n");
+            let eventName = "message";
+            let dataStr = "";
+            for (const line of lines) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const parsed = JSON.parse(dataStr);
+            if (eventName === "progress") {
+              setStepState(parsed.stage, parsed.message);
+            } else if (eventName === "result") {
+              renderBrief(parsed);
+              saveBriefToSheet(parsed);
+            } else if (eventName === "error") {
+              throw new Error(parsed.detail || "Agent failed.");
+            }
+          }
+        }
+      } catch (err) {
+        document.getElementById("errorMessage").textContent = err.message || String(err);
+        errorBanner.classList.remove("hidden");
+      } finally {
+        progressPanel.classList.add("hidden");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Research";
+      }
+    }
+
+    async function downloadExport(endpoint, bodyObj, fallbackFilename) {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: "Export failed" }));
+        alert(err.detail || "Export failed");
+        return;
+      }
+      const blob = await res.blob();
+      const disp = res.headers.get("Content-Disposition") || "";
+      const match = disp.match(/filename="([^"]+)"/);
+      const filename = match ? match[1] : fallbackFilename;
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderSheetModal() {
+      const briefs = loadSavedBriefs();
+      const tbody = document.getElementById("sheetTableBody");
+      const emptyMsg = document.getElementById("sheetEmptyMsg");
+
+      if (!briefs.length) {
+        tbody.innerHTML = "";
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+      emptyMsg.classList.add("hidden");
+
+      tbody.innerHTML = briefs
+        .map(
+          (b, idx) => `
+          <tr>
+            <td class="py-3 pr-3 font-semibold text-slate-900 align-top whitespace-nowrap">${escapeHtml(b.company_name)}</td>
+            <td class="py-3 pr-3 text-slate-600 align-top max-w-md">${escapeHtml((b.overview?.text || "").slice(0, 140))}...</td>
+            <td class="py-3 pr-3 text-slate-700 align-top">${escapeHtml((b.decision_makers || []).slice(0, 2).map((d) => d.name).join(", ") || "—")}</td>
+            <td class="py-3 pr-3 text-slate-500 align-top">${(b.sources || []).length}</td>
+            <td class="py-3 text-right align-top whitespace-nowrap">
+              <button type="button" onclick="loadBriefFromSheet(${idx})" class="text-blue-600 hover:underline font-medium mr-3">Open</button>
+              <button type="button" onclick="deleteBriefFromSheet(${idx})" class="text-red-600 hover:underline">Remove</button>
+            </td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    window.loadBriefFromSheet = function (idx) {
+      const briefs = loadSavedBriefs();
+      if (briefs[idx]) {
+        renderBrief(briefs[idx]);
+        document.getElementById("sheetModal").classList.add("hidden");
+      }
+    };
+
+    window.deleteBriefFromSheet = function (idx) {
+      const briefs = loadSavedBriefs();
+      briefs.splice(idx, 1);
+      localStorage.setItem(STORAGE_BRIEFS_KEY, JSON.stringify(briefs));
+      updateSheetBadge();
+      renderSheetModal();
+    };
+
+    // Event wiring
+    document.getElementById("researchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const company = document.getElementById("companyInput").value.trim();
+      const ctx = document.getElementById("contextInput").value.trim();
+      if (company) runResearch(company, ctx);
+    });
+
+    document.querySelectorAll(".sample-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("companyInput").value = btn.dataset.company || "";
+      });
+    });
+
+    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+      if (currentBrief) downloadExport("/api/export/pdf", currentBrief, "company-brief.pdf");
+    });
+
+    document.getElementById("exportXlsxBtn").addEventListener("click", () => {
+      if (currentBrief) downloadExport("/api/export/xlsx", { briefs: [currentBrief] }, "company-sheet.xlsx");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (currentBrief) downloadExport("/api/export/csv", { briefs: [currentBrief] }, "company-sheet.csv");
+    });
+
+    document.getElementById("pushGoogleSheetBtn").addEventListener("click", async () => {
+      if (!currentBrief) return;
+      const settings = loadSettings();
+      const res = await fetch("/api/sheets/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brief: currentBrief,
+          webhook_url: settings.webhook_url || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.detail || "Configure a Google Apps Script Webhook URL in API Settings first.");
+        return;
+      }
+      alert(`Saved "${data.company_name}" to Google Sheet!`);
+    });
+
+    document.getElementById("openSheetBtn").addEventListener("click", () => {
+      renderSheetModal();
+      document.getElementById("sheetModal").classList.remove("hidden");
+    });
+    document.getElementById("closeSheetBtn").addEventListener("click", () => {
+      document.getElementById("sheetModal").classList.add("hidden");
+    });
+    document.getElementById("clearSheetBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_BRIEFS_KEY);
+      updateSheetBadge();
+      renderSheetModal();
+    });
+    document.getElementById("exportAllXlsxBtn").addEventListener("click", () => {
+      const briefs = loadSavedBriefs();
+      if (briefs.length) downloadExport("/api/export/xlsx", { briefs }, "company-research-sheet.xlsx");
+    });
+    document.getElementById("exportAllCsvBtn").addEventListener("click", () => {
+      const briefs = loadSavedBriefs();
+      if (briefs.length) downloadExport("/api/export/csv", { briefs }, "company-research-sheet.csv");
+    });
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      const s = loadSettings();
+      document.getElementById("cfgSerperKey").value = s.serper_api_key || "";
+      document.getElementById("cfgLlmKey").value = s.llm_api_key || "";
+      document.getElementById("cfgBaseUrl").value = s.llm_base_url || "";
+      document.getElementById("cfgModel").value = s.llm_model || "";
+      document.getElementById("cfgWebhookUrl").value = s.webhook_url || "";
+      fetchHealth();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    });
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      document.getElementById("settingsModal").classList.add("hidden");
+    });
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      saveSettings({
+        serper_api_key: document.getElementById("cfgSerperKey").value.trim(),
+        llm_api_key: document.getElementById("cfgLlmKey").value.trim(),
+        llm_base_url: document.getElementById("cfgBaseUrl").value.trim(),
+        llm_model: document.getElementById("cfgModel").value.trim(),
+        webhook_url: document.getElementById("cfgWebhookUrl").value.trim(),
+      });
+      fetchHealth();
+      document.getElementById("settingsModal").classList.add("hidden");
+    });
+
+    updateSheetBadge();
+    fetchHealth();
+  </script>
+</body>
+</html>
