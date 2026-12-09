@@ -5,334 +5,348 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Company Research Agent</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg-canvas: #f7f6f2;
+      --bg-paper: #ffffff;
+      --border-hairline: #e4e2dc;
+      --border-strong: #cfccc4;
+      --ink-primary: #141413;
+      --ink-secondary: #52514d;
+      --ink-muted: #7c7a74;
+      --accent: #1d4ed8;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-meta {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cite-link {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #1d4ed8;
+      padding: 0 3px;
+      margin-left: 2px;
+      border-radius: 3px;
+      vertical-align: super;
+      line-height: 0;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .cite-link:hover {
+      background-color: #dbeafe;
+      text-decoration: underline;
+    }
+    .source-row-highlight {
+      background-color: #eff6ff !important;
+      transition: background-color 0.35s ease;
+    }
     @media print {
       .no-print { display: none !important; }
-      body { background: #fff !important; }
-      .brief-card { box-shadow: none !important; border-color: #cbd5e1 !important; }
-    }
-    .source-highlight {
-      background-color: #eff6ff !important;
-      border-color: #3b82f6 !important;
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+      body { background: #ffffff !important; }
+      .dossier-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
-  <!-- Top Navigation -->
-  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+<body class="min-h-screen flex flex-col">
+
+  <!-- Minimal Header -->
+  <header class="no-print border-b border-[#e4e2dc] bg-[#f7f6f2]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">
-          CR
-        </div>
-        <div>
-          <span class="font-semibold text-slate-900 text-sm sm:text-base">Company Research Agent</span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-            Serper + OpenRouter
-          </span>
-        </div>
+        <svg class="w-4 h-4 text-[#141413]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span class="text-sm font-semibold tracking-tight text-[#141413]">Company Research Agent</span>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button
-          id="openSheetBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition"
-        >
+      <nav class="flex items-center gap-5 text-xs font-medium text-[#52514d]">
+        <button id="openSheetBtn" type="button" class="hover:text-[#141413] transition flex items-center gap-1.5 cursor-pointer">
           <span>Saved Sheet</span>
-          <span id="sheetCountBadge" class="px-1.5 py-0.2 rounded-full bg-slate-900 text-white text-xs">0</span>
+          <span id="sheetCountBadge" class="font-mono-meta text-[11px] px-1.5 py-0.2 rounded bg-[#e9e7e0] text-[#141413]">0</span>
         </button>
-
-        <button
-          id="openSettingsBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition"
-        >
-          <span id="configStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span>API Settings</span>
+        <button id="openSettingsBtn" type="button" class="hover:text-[#141413] transition flex items-center gap-1.5 cursor-pointer">
+          <span id="configStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>Settings</span>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-    <!-- Search / Research Hero -->
-    <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
-      <div class="max-w-3xl">
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-          Instant One-Page Company Briefs
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- Command / Research Bar -->
+    <section class="no-print mb-7">
+      <div id="heroCopy" class="mb-5">
+        <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight text-[#141413] leading-tight">
+          One-page company research brief
         </h1>
-        <p class="text-sm text-slate-600 mt-1">
-          Enter any company name. The agent searches the live web and recent news, inspects public company pages,
-          identifies decision-makers and contact channels, suggests three meeting talking points, and verifies every citation URL.
+        <p class="text-sm text-[#52514d] mt-1.5 max-w-2xl">
+          Enter any company name to search the live web, inspect public pages, map decision-makers and contact channels, and draft three meeting talking points with verified source links.
         </p>
       </div>
 
-      <form id="researchForm" class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <div class="sm:col-span-5">
-          <label for="companyInput" class="block text-xs font-medium text-slate-700 mb-1">Company Name *</label>
-          <input
-            id="companyInput"
-            type="text"
-            required
-            placeholder="e.g., FuelON Bharat, Razorpay, Zoho"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-          />
-        </div>
-        <div class="sm:col-span-5">
-          <label for="contextInput" class="block text-xs font-medium text-slate-700 mb-1">
-            First-Meeting Context <span class="text-slate-400 font-normal">(optional)</span>
-          </label>
-          <input
-            id="contextInput"
-            type="text"
-            placeholder="e.g., Pitching B2B digital fuel credit / fleet payments"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-          />
-        </div>
-        <div class="sm:col-span-2 flex items-end">
-          <button
-            id="submitBtn"
-            type="submit"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white text-sm font-semibold transition cursor-pointer"
-          >
-            Research
-          </button>
+      <form id="researchForm" class="bg-white border border-[#cfccc4] rounded-lg shadow-xs overflow-hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-12 divide-y sm:divide-y-0 sm:divide-x divide-[#e4e2dc]">
+          <div class="sm:col-span-5 px-3.5 py-2.5">
+            <label for="companyInput" class="block font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-0.5">
+              Company
+            </label>
+            <input
+              id="companyInput"
+              type="text"
+              required
+              autocomplete="off"
+              placeholder="e.g. FuelON Bharat, Razorpay"
+              class="w-full text-sm text-[#141413] placeholder-[#a19f98] bg-transparent focus:outline-none"
+            />
+          </div>
+          <div class="sm:col-span-5 px-3.5 py-2.5">
+            <label for="contextInput" class="block font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-0.5">
+              Meeting angle <span class="normal-case">(optional)</span>
+            </label>
+            <input
+              id="contextInput"
+              type="text"
+              autocomplete="off"
+              placeholder="e.g. B2B digital fuel credit pitch"
+              class="w-full text-sm text-[#141413] placeholder-[#a19f98] bg-transparent focus:outline-none"
+            />
+          </div>
+          <div class="sm:col-span-2 p-1.5 flex items-stretch">
+            <button
+              id="submitBtn"
+              type="submit"
+              class="w-full rounded-md bg-[#141413] hover:bg-[#2b2a28] disabled:bg-[#9c9a93] text-white text-xs sm:text-sm font-medium px-3 py-2 transition cursor-pointer"
+            >
+              Research
+            </button>
+          </div>
         </div>
       </form>
 
-      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <span>Try:</span>
-        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="FuelON Bharat">FuelON Bharat</button>
-        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="Razorpay">Razorpay</button>
-        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="Zoho Corporation">Zoho Corporation</button>
-        <button type="button" class="sample-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition" data-company="Blue Dart Express">Blue Dart Express</button>
+      <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#7c7a74]">
+        <span>Examples:</span>
+        <button type="button" class="sample-btn hover:text-[#141413] underline decoration-[#cfccc4] underline-offset-4 transition cursor-pointer" data-company="FuelON Bharat">FuelON Bharat</button>
+        <button type="button" class="sample-btn hover:text-[#141413] underline decoration-[#cfccc4] underline-offset-4 transition cursor-pointer" data-company="Razorpay">Razorpay</button>
+        <button type="button" class="sample-btn hover:text-[#141413] underline decoration-[#cfccc4] underline-offset-4 transition cursor-pointer" data-company="Zoho Corporation">Zoho Corporation</button>
+        <button type="button" class="sample-btn hover:text-[#141413] underline decoration-[#cfccc4] underline-offset-4 transition cursor-pointer" data-company="Blue Dart Express">Blue Dart Express</button>
       </div>
     </section>
 
-    <!-- Error Banner -->
-    <div id="errorBanner" class="hidden no-print mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-      <div class="flex items-start justify-between gap-3">
+    <!-- Error Notice -->
+    <div id="errorBanner" class="hidden no-print mb-6 border border-red-300 bg-red-50/80 rounded-lg px-4 py-3 text-sm text-red-900">
+      <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="font-semibold">Research failed</p>
-          <p id="errorMessage" class="mt-0.5 text-red-700"></p>
+          <span class="font-semibold">Unable to complete research:</span>
+          <span id="errorMessage" class="ml-1 text-red-800"></span>
         </div>
-        <button type="button" onclick="document.getElementById('errorBanner').classList.add('hidden')" class="text-xs font-medium text-red-600 hover:underline">
+        <button type="button" onclick="document.getElementById('errorBanner').classList.add('hidden')" class="text-xs font-medium text-red-700 hover:underline shrink-0">
           Dismiss
         </button>
       </div>
     </div>
 
     <!-- Live Agent Progress -->
-    <section id="progressPanel" class="hidden no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-block w-3 h-3 rounded-full bg-blue-600 animate-pulse"></span>
-          <h2 class="text-sm font-semibold text-slate-900">Agent Running Live Research</h2>
+    <section id="progressPanel" class="hidden no-print mb-6 bg-white border border-[#e4e2dc] rounded-lg px-5 py-4">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 animate-spin text-[#141413]" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+          </svg>
+          <span id="progressMessage" class="text-sm font-medium text-[#141413]">Starting research agent...</span>
         </div>
-        <span id="progressStageBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">Starting</span>
+        <span id="progressStageBadge" class="font-mono-meta text-[11px] uppercase tracking-wider text-[#7c7a74]">planning</span>
       </div>
-      <p id="progressMessage" class="text-sm text-slate-600 mb-4">Initializing search plan...</p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-        <div data-step="planning" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">1. Plan Queries</div>
-        <div data-step="searching" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">2. Serper Search</div>
-        <div data-step="reading" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">3. Inspect Pages</div>
-        <div data-step="synthesizing" class="step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium">4. Verify & Brief</div>
+      <div class="grid grid-cols-4 gap-2 pt-2 border-t border-[#f0eee8] font-mono-meta text-[11px]">
+        <div data-step="planning" class="step-pill text-[#7c7a74]">01 Plan</div>
+        <div data-step="searching" class="step-pill text-[#7c7a74]">02 Search</div>
+        <div data-step="reading" class="step-pill text-[#7c7a74]">03 Inspect</div>
+        <div data-step="synthesizing" class="step-pill text-[#7c7a74]">04 Verify &amp; Draft</div>
       </div>
     </section>
 
-    <!-- One-Page Brief Output -->
-    <article id="briefContainer" class="hidden space-y-5">
-      <!-- Brief Header & Actions -->
-      <div class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+    <!-- One-Page Dossier Output -->
+    <article id="briefContainer" class="hidden dossier-sheet bg-white border border-[#e4e2dc] rounded-lg shadow-xs">
+
+      <!-- Dossier Header -->
+      <div class="px-6 sm:px-8 pt-6 pb-5 border-b border-[#e4e2dc]">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
-                One-Page Executive Brief
-              </span>
-              <span id="briefMetaBadge" class="text-xs text-slate-500"></span>
-            </div>
-            <h2 id="briefCompanyTitle" class="text-2xl font-bold text-slate-900 mt-2"></h2>
-            <p id="briefContextLabel" class="text-xs text-slate-500 mt-1 hidden"></p>
+            <div class="font-mono-meta text-[11px] uppercase tracking-wider text-[#7c7a74]" id="briefMetaBadge"></div>
+            <h2 id="briefCompanyTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141413] mt-1"></h2>
+            <p id="briefContextLabel" class="hidden text-xs text-[#52514d] mt-1"></p>
           </div>
 
-          <div class="no-print flex flex-wrap gap-2">
-            <button
-              id="exportPdfBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition"
-            >
+          <div class="no-print flex flex-wrap items-center gap-1.5 shrink-0">
+            <button id="exportPdfBtn" type="button" class="px-2.5 py-1.5 rounded border border-[#141413] bg-[#141413] hover:bg-[#2b2a28] text-white text-xs font-medium transition cursor-pointer">
               Export PDF
             </button>
-            <button
-              id="exportXlsxBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition"
-            >
-              Export Excel (.xlsx)
+            <button id="exportXlsxBtn" type="button" class="px-2.5 py-1.5 rounded border border-[#cfccc4] bg-white hover:bg-[#f7f6f2] text-[#141413] text-xs font-medium transition cursor-pointer">
+              Excel (.xlsx)
             </button>
-            <button
-              id="exportCsvBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition"
-            >
-              Export CSV
+            <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded border border-[#cfccc4] bg-white hover:bg-[#f7f6f2] text-[#141413] text-xs font-medium transition cursor-pointer">
+              CSV
             </button>
-            <button
-              id="pushGoogleSheetBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium transition"
-            >
-              Push to Google Sheet
+            <button id="pushGoogleSheetBtn" type="button" class="px-2.5 py-1.5 rounded border border-[#cfccc4] bg-white hover:bg-[#f7f6f2] text-[#141413] text-xs font-medium transition cursor-pointer">
+              Google Sheet
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Section 1: Company Profile & Recent News -->
-      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
-          1. What the Company Does, Size, Locations & Recent News
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-          <div class="md:col-span-2 rounded-xl bg-slate-50 border border-slate-200 p-4">
-            <div class="text-xs font-semibold text-slate-500 uppercase mb-1.5">Overview</div>
-            <p id="overviewText" class="text-sm text-slate-800 leading-relaxed"></p>
+      <!-- 01. Company Profile & News -->
+      <section class="px-6 sm:px-8 py-6 border-b border-[#e4e2dc]">
+        <div class="font-mono-meta text-[11px] uppercase tracking-wider text-[#7c7a74] mb-3">
+          01 / Overview, Scale, Locations &amp; Recent News
+        </div>
+
+        <p id="overviewText" class="text-[15px] text-[#141413] leading-relaxed mb-5"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-[#f0eee8] mb-5">
+          <div>
+            <div class="font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-1">Size &amp; Scale</div>
+            <p id="sizeText" class="text-sm text-[#141413] leading-relaxed"></p>
           </div>
-          <div class="space-y-3">
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <div class="text-xs font-semibold text-slate-500 uppercase mb-1">Size & Scale</div>
-              <p id="sizeText" class="text-sm text-slate-800 leading-relaxed"></p>
-            </div>
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <div class="text-xs font-semibold text-slate-500 uppercase mb-1">Locations</div>
-              <ul id="locationsList" class="text-sm text-slate-800 space-y-1.5"></ul>
-            </div>
+          <div>
+            <div class="font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-1">Locations</div>
+            <ul id="locationsList" class="text-sm text-[#141413] space-y-1"></ul>
           </div>
         </div>
 
         <div>
-          <div class="text-xs font-semibold text-slate-500 uppercase mb-2.5">Recent News</div>
-          <div id="newsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div class="font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-2.5">Recent News</div>
+          <div id="newsList" class="divide-y divide-[#f0eee8]"></div>
         </div>
       </section>
 
-      <!-- Section 2: Decision-Makers & Public Contacts -->
-      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
-          2. Publicly Listed Key Decision-Makers & Contact Details
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- 02. Decision-Makers & Public Contacts -->
+      <section class="px-6 sm:px-8 py-6 border-b border-[#e4e2dc]">
+        <div class="font-mono-meta text-[11px] uppercase tracking-wider text-[#7c7a74] mb-4">
+          02 / Key Decision-Makers &amp; Public Contact Details
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           <div>
-            <div class="text-xs font-semibold text-slate-500 uppercase mb-2">Key Decision-Makers</div>
-            <div id="decisionMakersList" class="space-y-2.5"></div>
+            <div class="font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-2">Leadership</div>
+            <div id="decisionMakersList" class="divide-y divide-[#f0eee8]"></div>
           </div>
           <div>
-            <div class="text-xs font-semibold text-slate-500 uppercase mb-2">Public Contact Details</div>
-            <div id="contactDetailsList" class="space-y-2"></div>
+            <div class="font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74] mb-2">Contact Channels</div>
+            <div id="contactDetailsList" class="divide-y divide-[#f0eee8]"></div>
           </div>
         </div>
       </section>
 
-      <!-- Section 3: 3 Suggested Talking Points -->
-      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">
-          3. Three Suggested Talking Points for a First Meeting
-        </h3>
-        <div id="talkingPointsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <!-- 03. First-Meeting Talking Points -->
+      <section class="px-6 sm:px-8 py-6 border-b border-[#e4e2dc]">
+        <div class="font-mono-meta text-[11px] uppercase tracking-wider text-[#7c7a74] mb-4">
+          03 / Suggested Talking Points for First Meeting
+        </div>
+        <div id="talkingPointsList" class="divide-y divide-[#f0eee8]"></div>
       </section>
 
-      <!-- Section 4: Verified Sources -->
-      <section class="brief-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">
-            4. Verified Source Links
-          </h3>
-          <span id="citationStats" class="text-xs text-slate-500"></span>
+      <!-- 04. Verified Sources -->
+      <section class="px-6 sm:px-8 py-6 bg-[#faf9f6] rounded-b-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="font-mono-meta text-[11px] uppercase tracking-wider text-[#7c7a74]">
+            04 / Verified Sources
+          </div>
+          <span id="citationStats" class="font-mono-meta text-[11px] text-[#7c7a74]"></span>
         </div>
-        <ol id="sourcesList" class="space-y-2 text-xs sm:text-sm"></ol>
+        <ol id="sourcesList" class="divide-y divide-[#eceae3] text-xs"></ol>
       </section>
     </article>
+
   </main>
 
-  <!-- Saved Research Sheet Modal -->
-  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-5xl max-h-[85vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+  <!-- Saved Sheet Modal -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-[#cfccc4] shadow-xl w-full max-w-4xl max-h-[85vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-[#e4e2dc] flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-bold text-slate-900">Saved Research Sheet</h3>
-          <p class="text-xs text-slate-500">Every researched company is stored locally as a structured row ready for Excel or CSV export.</p>
+          <h3 class="text-sm font-semibold text-[#141413]">Saved Research Sheet</h3>
+          <p class="text-xs text-[#7c7a74]">Stored locally in your browser; export all rows to Excel or CSV.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="exportAllXlsxBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Export All (.xlsx)</button>
-          <button id="exportAllCsvBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium">Export All (.csv)</button>
-          <button id="clearSheetBtn" type="button" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-medium">Clear</button>
-          <button id="closeSheetBtn" type="button" class="px-2.5 py-1.5 text-slate-500 hover:text-slate-800 text-sm font-semibold">✕</button>
+          <button id="exportAllXlsxBtn" type="button" class="px-2.5 py-1 rounded bg-[#141413] hover:bg-[#2b2a28] text-white text-xs font-medium cursor-pointer">Export Excel</button>
+          <button id="exportAllCsvBtn" type="button" class="px-2.5 py-1 rounded border border-[#cfccc4] hover:bg-[#f7f6f2] text-xs font-medium cursor-pointer">Export CSV</button>
+          <button id="clearSheetBtn" type="button" class="px-2.5 py-1 rounded border border-red-200 text-red-700 hover:bg-red-50 text-xs font-medium cursor-pointer">Clear</button>
+          <button id="closeSheetBtn" type="button" class="ml-1 text-[#7c7a74] hover:text-[#141413] text-sm font-semibold cursor-pointer">✕</button>
         </div>
       </div>
       <div class="p-5 overflow-auto flex-1">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
-              <th class="py-2 pr-3 font-semibold">Company</th>
-              <th class="py-2 pr-3 font-semibold">Overview</th>
-              <th class="py-2 pr-3 font-semibold">Decision Makers</th>
-              <th class="py-2 pr-3 font-semibold">Sources</th>
-              <th class="py-2 font-semibold text-right">Action</th>
+            <tr class="border-b border-[#e4e2dc] font-mono-meta text-[10px] uppercase tracking-wider text-[#7c7a74]">
+              <th class="py-2 pr-3">Company</th>
+              <th class="py-2 pr-3">Summary</th>
+              <th class="py-2 pr-3">Decision Makers</th>
+              <th class="py-2 pr-3">Sources</th>
+              <th class="py-2 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="sheetTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="sheetTableBody" class="divide-y divide-[#f0eee8]"></tbody>
         </table>
-        <p id="sheetEmptyMsg" class="hidden text-center text-sm text-slate-500 py-10">
-          No researched companies saved yet. Run a search to populate your sheet!
+        <p id="sheetEmptyMsg" class="hidden text-center text-sm text-[#7c7a74] py-10">
+          No briefs saved yet. Research a company to add a row.
         </p>
       </div>
     </div>
   </div>
 
   <!-- Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-bold text-slate-900">API & Sheet Settings</h3>
-        <button id="closeSettingsBtn" type="button" class="text-slate-500 hover:text-slate-800 font-semibold">✕</button>
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg border border-[#cfccc4] shadow-xl w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-[#141413]">API &amp; Sheet Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="text-[#7c7a74] hover:text-[#141413] text-sm font-semibold cursor-pointer">✕</button>
       </div>
-      <p id="serverStatusText" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4"></p>
+      <p id="serverStatusText" class="font-mono-meta text-[11px] text-[#52514d] bg-[#f7f6f2] border border-[#e4e2dc] rounded px-3 py-2 mb-4"></p>
 
-      <div class="space-y-3 text-sm">
+      <div class="space-y-3 text-xs">
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Serper API Key (optional override)</label>
-          <input id="cfgSerperKey" type="password" placeholder="Leave blank to use server SERPER_API_KEY" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          <label class="block font-medium text-[#52514d] mb-1">Serper API Key (optional override)</label>
+          <input id="cfgSerperKey" type="password" placeholder="Uses server SERPER_API_KEY when blank" class="w-full px-3 py-2 rounded border border-[#cfccc4] focus:outline-none focus:border-[#141413]" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">OpenRouter / OpenAI API Key (optional override)</label>
-          <input id="cfgLlmKey" type="password" placeholder="Leave blank to use server OPENROUTER_API_KEY" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          <label class="block font-medium text-[#52514d] mb-1">OpenRouter / OpenAI API Key (optional override)</label>
+          <input id="cfgLlmKey" type="password" placeholder="Uses server OPENROUTER_API_KEY when blank" class="w-full px-3 py-2 rounded border border-[#cfccc4] focus:outline-none focus:border-[#141413]" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">LLM Base URL</label>
-            <input id="cfgBaseUrl" type="text" placeholder="https://openrouter.ai/api/v1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <label class="block font-medium text-[#52514d] mb-1">LLM Base URL</label>
+            <input id="cfgBaseUrl" type="text" placeholder="https://openrouter.ai/api/v1" class="w-full px-3 py-2 rounded border border-[#cfccc4] focus:outline-none focus:border-[#141413]" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Model</label>
-            <input id="cfgModel" type="text" placeholder="google/gemini-2.5-flash" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <label class="block font-medium text-[#52514d] mb-1">Model</label>
+            <input id="cfgModel" type="text" placeholder="google/gemini-2.5-flash" class="w-full px-3 py-2 rounded border border-[#cfccc4] focus:outline-none focus:border-[#141413]" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Google Apps Script Webhook URL (optional)</label>
-          <input id="cfgWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          <label class="block font-medium text-[#52514d] mb-1">Google Apps Script Webhook URL (optional)</label>
+          <input id="cfgWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded border border-[#cfccc4] focus:outline-none focus:border-[#141413]" />
         </div>
       </div>
 
-      <div class="mt-5 flex justify-end gap-2">
-        <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-          Save in Browser
+      <div class="mt-5 flex justify-end">
+        <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded bg-[#141413] hover:bg-[#2b2a28] text-white text-xs font-medium cursor-pointer">
+          Save Settings
         </button>
       </div>
     </div>
@@ -343,28 +357,16 @@
     const STORAGE_SETTINGS_KEY = "company_research_settings_v1";
 
     let currentBrief = null;
-    let serverHealth = null;
 
     function loadSettings() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || "{}");
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || "{}"); } catch { return {}; }
     }
-
     function saveSettings(obj) {
       localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(obj));
     }
-
     function loadSavedBriefs() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_BRIEFS_KEY) || "[]");
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_BRIEFS_KEY) || "[]"); } catch { return []; }
     }
-
     function saveBriefToSheet(brief) {
       const list = loadSavedBriefs().filter(
         (b) => b.company_name.toLowerCase() !== brief.company_name.toLowerCase()
@@ -373,7 +375,6 @@
       localStorage.setItem(STORAGE_BRIEFS_KEY, JSON.stringify(list.slice(0, 50)));
       updateSheetBadge();
     }
-
     function updateSheetBadge() {
       document.getElementById("sheetCountBadge").textContent = String(loadSavedBriefs().length);
     }
@@ -381,20 +382,18 @@
     async function fetchHealth() {
       try {
         const res = await fetch("/api/health");
-        serverHealth = await res.json();
+        const health = await res.json();
         const settings = loadSettings();
-        const hasSerper = serverHealth.serper_configured || Boolean(settings.serper_api_key);
-        const hasLlm = serverHealth.llm_configured || Boolean(settings.llm_api_key);
-        const dot = document.getElementById("configStatusDot");
-        dot.className = "w-2 h-2 rounded-full " + (hasSerper && hasLlm ? "bg-emerald-500" : "bg-amber-500");
+        const ready =
+          (health.serper_configured || Boolean(settings.serper_api_key)) &&
+          (health.llm_configured || Boolean(settings.llm_api_key));
 
-        document.getElementById("serverStatusText").innerHTML =
-          `Server env status — Serper: <b>${serverHealth.serper_configured ? "Configured" : "Not set"}</b> | ` +
-          `LLM: <b>${serverHealth.llm_configured ? "Configured" : "Not set"}</b> | ` +
-          `Default model: <code>${escapeHtml(serverHealth.default_model || "")}</code>`;
-      } catch {
-        // Ignore transient health errors
-      }
+        document.getElementById("configStatusDot").className =
+          "w-1.5 h-1.5 rounded-full " + (ready ? "bg-emerald-600" : "bg-amber-500");
+
+        document.getElementById("serverStatusText").textContent =
+          `Server: Serper ${health.serper_configured ? "ready" : "unset"} · LLM ${health.llm_configured ? "ready" : "unset"} · ${health.default_model}`;
+      } catch {}
     }
 
     function escapeHtml(str) {
@@ -409,10 +408,7 @@
     function citationPills(ids) {
       if (!ids || !ids.length) return "";
       return ids
-        .map(
-          (id) =>
-            `<button type="button" onclick="highlightSource(${id})" class="inline-flex items-center ml-1 px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold align-baseline cursor-pointer">[${id}]</button>`
-        )
+        .map((id) => `<button type="button" onclick="highlightSource(${id})" class="cite-link">[${id}]</button>`)
         .join("");
     }
 
@@ -420,23 +416,24 @@
       const el = document.getElementById(`source-item-${id}`);
       if (!el) return;
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("source-highlight");
-      setTimeout(() => el.classList.remove("source-highlight"), 2200);
+      el.classList.add("source-row-highlight");
+      setTimeout(() => el.classList.remove("source-row-highlight"), 2000);
     };
 
     function renderBrief(brief) {
       currentBrief = brief;
+      document.getElementById("heroCopy").classList.add("hidden");
       document.getElementById("briefContainer").classList.remove("hidden");
       document.getElementById("briefCompanyTitle").textContent = brief.company_name;
 
       const dateStr = (brief.generated_at || "").slice(0, 16).replace("T", " ") + " UTC";
       const modelUsed = brief.metadata?.model_used || "";
       document.getElementById("briefMetaBadge").textContent =
-        `${dateStr} • ${brief.sources.length} sources • ${modelUsed}`;
+        `RESEARCH BRIEF · ${dateStr} · ${brief.sources.length} SOURCES · ${modelUsed}`;
 
       const ctxEl = document.getElementById("briefContextLabel");
       if (brief.meeting_context) {
-        ctxEl.textContent = `Meeting context: ${brief.meeting_context}`;
+        ctxEl.textContent = `Meeting focus: ${brief.meeting_context}`;
         ctxEl.classList.remove("hidden");
       } else {
         ctxEl.classList.add("hidden");
@@ -447,9 +444,8 @@
       document.getElementById("sizeText").innerHTML =
         escapeHtml(brief.size.text) + citationPills(brief.size.source_ids);
 
-      const locList = document.getElementById("locationsList");
-      locList.innerHTML = (brief.locations || [])
-        .map((loc) => `<li>• ${escapeHtml(loc.text)}${citationPills(loc.source_ids)}</li>`)
+      document.getElementById("locationsList").innerHTML = (brief.locations || [])
+        .map((loc) => `<li>${escapeHtml(loc.text)}${citationPills(loc.source_ids)}</li>`)
         .join("");
 
       const newsList = document.getElementById("newsList");
@@ -458,23 +454,22 @@
           .map((item) => {
             const pill = item.source_id ? citationPills([item.source_id]) : "";
             const titleHtml = item.url
-              ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">${escapeHtml(item.title)}</a>`
-              : `<span class="font-semibold text-slate-900">${escapeHtml(item.title)}</span>`;
-            const dateBadge = item.date
-              ? `<span class="text-[11px] font-medium text-slate-500">${escapeHtml(item.date)}</span>`
-              : "";
+              ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-medium text-[#141413] hover:text-[#1d4ed8] hover:underline">${escapeHtml(item.title)}</a>`
+              : `<span class="font-medium text-[#141413]">${escapeHtml(item.title)}</span>`;
             return `
-              <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/70">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="text-sm leading-snug">${titleHtml}${pill}</div>
+              <div class="py-2.5 first:pt-0 last:pb-0 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <div class="sm:col-span-3 font-mono-meta text-[11px] text-[#7c7a74] pt-0.5">
+                  ${escapeHtml(item.date || "Recent")}
                 </div>
-                ${dateBadge ? `<div class="mt-1">${dateBadge}</div>` : ""}
-                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(item.summary)}</p>
+                <div class="sm:col-span-9">
+                  <div class="text-sm leading-snug">${titleHtml}${pill}</div>
+                  ${item.summary ? `<p class="text-xs text-[#52514d] mt-1 leading-relaxed">${escapeHtml(item.summary)}</p>` : ""}
+                </div>
               </div>`;
           })
           .join("");
       } else {
-        newsList.innerHTML = `<p class="text-sm text-slate-500">No recent news articles found in retrieved sources.</p>`;
+        newsList.innerHTML = `<p class="text-sm text-[#7c7a74] py-2">No recent news articles found in retrieved sources.</p>`;
       }
 
       const dmList = document.getElementById("decisionMakersList");
@@ -483,21 +478,21 @@
           .map((dm) => {
             const pill = dm.source_id ? citationPills([dm.source_id]) : "";
             const link = dm.url
-              ? `<a href="${escapeHtml(dm.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline ml-2">Source ↗</a>`
+              ? `<a href="${escapeHtml(dm.url)}" target="_blank" rel="noopener noreferrer" class="font-mono-meta text-[11px] text-[#1d4ed8] hover:underline shrink-0">source ↗</a>`
               : "";
             return `
-              <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/70">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-semibold text-sm text-slate-900">${escapeHtml(dm.name)}${pill}</span>
+              <div class="py-2.5 first:pt-0 last:pb-0">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-sm font-medium text-[#141413]">${escapeHtml(dm.name)}${pill}</span>
                   ${link}
                 </div>
-                <div class="text-xs font-medium text-blue-700 mt-0.5">${escapeHtml(dm.role)}</div>
-                ${dm.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(dm.notes)}</p>` : ""}
+                <div class="text-xs text-[#52514d] mt-0.5">${escapeHtml(dm.role)}</div>
+                ${dm.notes ? `<p class="text-xs text-[#7c7a74] mt-1">${escapeHtml(dm.notes)}</p>` : ""}
               </div>`;
           })
           .join("");
       } else {
-        dmList.innerHTML = `<p class="text-sm text-slate-500">No decision-makers publicly listed in retrieved sources.</p>`;
+        dmList.innerHTML = `<p class="text-sm text-[#7c7a74] py-2">No decision-makers publicly listed in retrieved sources.</p>`;
       }
 
       const cdList = document.getElementById("contactDetailsList");
@@ -507,31 +502,28 @@
             const pill = cd.source_id ? citationPills([cd.source_id]) : "";
             const isUrl = /^https?:\/\//i.test(cd.value);
             const valHtml = isUrl
-              ? `<a href="${escapeHtml(cd.value)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline break-all">${escapeHtml(cd.value)}</a>`
-              : `<span class="text-slate-800 break-all">${escapeHtml(cd.value)}</span>`;
+              ? `<a href="${escapeHtml(cd.value)}" target="_blank" rel="noopener noreferrer" class="text-[#1d4ed8] hover:underline break-all">${escapeHtml(cd.value)}</a>`
+              : `<span class="text-[#141413] break-all">${escapeHtml(cd.value)}</span>`;
             return `
-              <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 bg-slate-50/70 text-xs sm:text-sm">
-                <span class="font-semibold text-slate-600 shrink-0">${escapeHtml(cd.label)}</span>
+              <div class="py-2.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4 text-xs sm:text-sm">
+                <span class="font-mono-meta text-[11px] uppercase text-[#7c7a74] shrink-0">${escapeHtml(cd.label)}</span>
                 <div class="text-right">${valHtml}${pill}</div>
               </div>`;
           })
           .join("");
       } else {
-        cdList.innerHTML = `<p class="text-sm text-slate-500">No public contact details found in retrieved sources.</p>`;
+        cdList.innerHTML = `<p class="text-sm text-[#7c7a74] py-2">No public contact details found in retrieved sources.</p>`;
       }
 
       const tpList = document.getElementById("talkingPointsList");
       tpList.innerHTML = (brief.talking_points || [])
         .map(
           (tp, idx) => `
-          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between">
+          <div class="py-3.5 first:pt-0 last:pb-0 flex items-start gap-4">
+            <span class="font-mono-meta text-xs text-[#7c7a74] pt-0.5 shrink-0">0${idx + 1}</span>
             <div>
-              <div class="text-xs font-bold text-blue-700 uppercase mb-1">Talking Point ${idx + 1}</div>
-              <h4 class="font-semibold text-sm text-slate-900 leading-snug">${escapeHtml(tp.title)}</h4>
-              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${escapeHtml(tp.rationale)}</p>
-            </div>
-            <div class="mt-3 pt-2 border-t border-slate-200/80 text-xs text-slate-500">
-              Grounded in: ${citationPills(tp.source_ids) || '<span class="text-slate-400">General</span>'}
+              <h4 class="text-sm font-semibold text-[#141413]">${escapeHtml(tp.title)}${citationPills(tp.source_ids)}</h4>
+              <p class="text-sm text-[#52514d] mt-1 leading-relaxed">${escapeHtml(tp.rationale)}</p>
             </div>
           </div>`
         )
@@ -539,22 +531,20 @@
 
       const droppedCount = (brief.metadata?.dropped_unverified_urls || []).length;
       document.getElementById("citationStats").textContent =
-        `${brief.metadata?.verified_citations_count ?? brief.sources.length} cited sources verified` +
-        (droppedCount ? ` (${droppedCount} unverified ref filtered)` : "");
+        `${brief.metadata?.verified_citations_count ?? brief.sources.length} cited · all URLs verified` +
+        (droppedCount ? ` (${droppedCount} unverified dropped)` : "");
 
-      const sourcesList = document.getElementById("sourcesList");
-      sourcesList.innerHTML = (brief.sources || [])
+      document.getElementById("sourcesList").innerHTML = (brief.sources || [])
         .map(
           (src) => `
-          <li id="source-item-${src.id}" class="rounded-lg border border-slate-200 px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+          <li id="source-item-${src.id}" class="py-2 flex items-baseline justify-between gap-3">
             <div class="min-w-0">
-              <span class="font-bold text-slate-800 mr-1.5">[${src.id}]</span>
-              <span class="inline-block text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mr-1.5">${escapeHtml(src.source_type)}</span>
-              <span class="font-medium text-slate-800">${escapeHtml(src.title)}</span>
-              <span class="text-slate-400 ml-1">(${escapeHtml(src.domain)})</span>
+              <span class="font-mono-meta text-[11px] text-[#7c7a74] mr-2">[${src.id}]</span>
+              <span class="font-medium text-[#141413]">${escapeHtml(src.title)}</span>
+              <span class="font-mono-meta text-[11px] text-[#7c7a74] ml-1.5">${escapeHtml(src.domain)} · ${escapeHtml(src.source_type)}</span>
             </div>
-            <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline shrink-0">
-              Open link ↗
+            <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="font-mono-meta text-[11px] text-[#1d4ed8] hover:underline shrink-0">
+              open ↗
             </a>
           </li>`
         )
@@ -568,16 +558,15 @@
       document.getElementById("progressMessage").textContent = message;
 
       document.querySelectorAll(".step-pill").forEach((el) => {
-        const step = el.dataset.step;
-        const idx = stages.indexOf(step);
-        if (activeStage === "verifying" && step === "synthesizing") {
-          el.className = "step-pill rounded-lg border border-blue-300 px-3 py-2 bg-blue-50 text-blue-800 font-semibold";
+        const idx = stages.indexOf(el.dataset.step);
+        if (activeStage === "verifying" && el.dataset.step === "synthesizing") {
+          el.className = "step-pill font-semibold text-[#141413]";
         } else if (idx < activeIdx) {
-          el.className = "step-pill rounded-lg border border-emerald-200 px-3 py-2 bg-emerald-50 text-emerald-800 font-medium";
+          el.className = "step-pill text-emerald-700";
         } else if (idx === activeIdx) {
-          el.className = "step-pill rounded-lg border border-blue-300 px-3 py-2 bg-blue-50 text-blue-800 font-semibold";
+          el.className = "step-pill font-semibold text-[#141413]";
         } else {
-          el.className = "step-pill rounded-lg border border-slate-200 px-3 py-2 bg-slate-50 text-slate-500 font-medium";
+          el.className = "step-pill text-[#a19f98]";
         }
       });
     }
@@ -590,8 +579,8 @@
       errorBanner.classList.add("hidden");
       progressPanel.classList.remove("hidden");
       submitBtn.disabled = true;
-      submitBtn.textContent = "Researching...";
-      setStepState("planning", `Starting research agent for "${companyName}"...`);
+      submitBtn.textContent = "Running...";
+      setStepState("planning", `Planning search queries for "${companyName}"...`);
 
       const settings = loadSettings();
       const payload = {
@@ -699,13 +688,13 @@
         .map(
           (b, idx) => `
           <tr>
-            <td class="py-3 pr-3 font-semibold text-slate-900 align-top whitespace-nowrap">${escapeHtml(b.company_name)}</td>
-            <td class="py-3 pr-3 text-slate-600 align-top max-w-md">${escapeHtml((b.overview?.text || "").slice(0, 140))}...</td>
-            <td class="py-3 pr-3 text-slate-700 align-top">${escapeHtml((b.decision_makers || []).slice(0, 2).map((d) => d.name).join(", ") || "—")}</td>
-            <td class="py-3 pr-3 text-slate-500 align-top">${(b.sources || []).length}</td>
-            <td class="py-3 text-right align-top whitespace-nowrap">
-              <button type="button" onclick="loadBriefFromSheet(${idx})" class="text-blue-600 hover:underline font-medium mr-3">Open</button>
-              <button type="button" onclick="deleteBriefFromSheet(${idx})" class="text-red-600 hover:underline">Remove</button>
+            <td class="py-2.5 pr-3 font-medium text-[#141413] align-top whitespace-nowrap">${escapeHtml(b.company_name)}</td>
+            <td class="py-2.5 pr-3 text-[#52514d] align-top max-w-md">${escapeHtml((b.overview?.text || "").slice(0, 120))}...</td>
+            <td class="py-2.5 pr-3 text-[#52514d] align-top">${escapeHtml((b.decision_makers || []).slice(0, 2).map((d) => d.name).join(", ") || "—")}</td>
+            <td class="py-2.5 pr-3 font-mono-meta text-[#7c7a74] align-top">${(b.sources || []).length}</td>
+            <td class="py-2.5 text-right align-top whitespace-nowrap">
+              <button type="button" onclick="loadBriefFromSheet(${idx})" class="text-[#1d4ed8] hover:underline font-medium mr-3 cursor-pointer">Open</button>
+              <button type="button" onclick="deleteBriefFromSheet(${idx})" class="text-red-700 hover:underline cursor-pointer">Remove</button>
             </td>
           </tr>`
         )
@@ -719,7 +708,6 @@
         document.getElementById("sheetModal").classList.add("hidden");
       }
     };
-
     window.deleteBriefFromSheet = function (idx) {
       const briefs = loadSavedBriefs();
       briefs.splice(idx, 1);
@@ -728,7 +716,6 @@
       renderSheetModal();
     };
 
-    // Event wiring
     document.getElementById("researchForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const company = document.getElementById("companyInput").value.trim();
@@ -739,17 +726,16 @@
     document.querySelectorAll(".sample-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.getElementById("companyInput").value = btn.dataset.company || "";
+        document.getElementById("companyInput").focus();
       });
     });
 
     document.getElementById("exportPdfBtn").addEventListener("click", () => {
       if (currentBrief) downloadExport("/api/export/pdf", currentBrief, "company-brief.pdf");
     });
-
     document.getElementById("exportXlsxBtn").addEventListener("click", () => {
       if (currentBrief) downloadExport("/api/export/xlsx", { briefs: [currentBrief] }, "company-sheet.xlsx");
     });
-
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       if (currentBrief) downloadExport("/api/export/csv", { briefs: [currentBrief] }, "company-sheet.csv");
     });
@@ -760,17 +746,14 @@
       const res = await fetch("/api/sheets/webhook", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          brief: currentBrief,
-          webhook_url: settings.webhook_url || null,
-        }),
+        body: JSON.stringify({ brief: currentBrief, webhook_url: settings.webhook_url || null }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(data.detail || "Configure a Google Apps Script Webhook URL in API Settings first.");
+        alert(data.detail || "Configure a Google Apps Script Webhook URL in Settings first.");
         return;
       }
-      alert(`Saved "${data.company_name}" to Google Sheet!`);
+      alert(`Saved "${data.company_name}" to Google Sheet.`);
     });
 
     document.getElementById("openSheetBtn").addEventListener("click", () => {
