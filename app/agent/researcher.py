@@ -167,14 +167,18 @@ async def _call_llm(
     async with httpx.AsyncClient() as client:
         for attempt in range(3):
             payload = dict(base_payload)
-            if attempt >= 2:
+            if attempt >= 1:
                 payload.pop("response_format", None)
 
-            resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
-            if resp.status_code == 400 and "response_format" in resp.text.lower():
-                payload.pop("response_format", None)
-                base_payload.pop("response_format", None)
-                resp = await client.post(endpoint, headers=headers, json=payload, timeout=90.0)
+            try:
+                resp = await client.post(endpoint, headers=headers, json=payload, timeout=40.0)
+                if resp.status_code == 400 and "response_format" in resp.text.lower():
+                    payload.pop("response_format", None)
+                    base_payload.pop("response_format", None)
+                    resp = await client.post(endpoint, headers=headers, json=payload, timeout=40.0)
+            except httpx.TimeoutException as exc:
+                last_error = ValueError(f"LLM request timed out: {exc}")
+                continue
 
             if resp.status_code in (401, 403):
                 raise ValueError("LLM API authentication failed. Check OPENROUTER_API_KEY / LLM API key.")
