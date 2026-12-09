@@ -173,15 +173,15 @@ async def _call_llm(
 
             try:
                 resp = await asyncio.wait_for(
-                    client.post(endpoint, headers=headers, json=payload, timeout=35.0),
-                    timeout=35.0,
+                    client.post(endpoint, headers=headers, json=payload, timeout=55.0),
+                    timeout=55.0,
                 )
                 if resp.status_code == 400 and "response_format" in resp.text.lower():
                     payload.pop("response_format", None)
                     base_payload.pop("response_format", None)
                     resp = await asyncio.wait_for(
-                        client.post(endpoint, headers=headers, json=payload, timeout=35.0),
-                        timeout=35.0,
+                        client.post(endpoint, headers=headers, json=payload, timeout=55.0),
+                        timeout=55.0,
                     )
             except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                 last_error = ValueError(f"LLM request timed out: {exc}")
