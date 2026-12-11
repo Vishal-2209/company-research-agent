@@ -1,13 +1,18 @@
-"""Pydantic schemas for the Company Research Agent."""
+"""All data shapes for the app.
+
+The JSON schema sent to the LLM is generated from ``RawBrief``, so adding a
+field here is the only change needed to request and validate it.
+"""
 
 from __future__ import annotations
 
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 
 class SourceItem(BaseModel):
-    """A verified web or news source retrieved during research."""
+    """One retrieved web/news source. The ``id`` is what citations point to."""
 
     id: int
     title: str
@@ -18,62 +23,92 @@ class SourceItem(BaseModel):
 
 
 class CitedFact(BaseModel):
-    """A factual claim paired with verified source IDs."""
+    """A factual claim plus the IDs of the sources that support it."""
 
-    text: str
-    source_ids: list[int] = Field(default_factory=list)
+    text: str = Field(description="The factual claim, written as one short sentence.")
+    source_ids: list[int] = Field(
+        default_factory=list,
+        description="IDs from the numbered evidence list that support this fact, e.g. [1, 3].",
+    )
 
 
 class NewsItem(BaseModel):
     """A recent news item about the company."""
 
-    title: str
-    date: str | None = None
-    summary: str
-    source_id: int | None = None
+    title: str = Field(description="Headline of the news item.")
+    date: str | None = Field(default=None, description="Date string if known, else null.")
+    summary: str = Field(default="", description="1-2 sentence factual summary.")
+    source_id: int | None = Field(default=None, description="Source ID supporting this news item.")
     url: str = ""
 
 
 class DecisionMaker(BaseModel):
     """A publicly listed executive or decision-maker."""
 
-    name: str
-    role: str
-    notes: str | None = None
-    source_id: int | None = None
+    name: str = Field(description="Full name of the person.")
+    role: str = Field(default="Leadership", description="Job title or role.")
+    notes: str | None = Field(default=None, description="Short context, or null.")
+    source_id: int | None = Field(default=None, description="Source ID supporting this person.")
     url: str | None = None
 
 
 class ContactDetail(BaseModel):
-    """A publicly listed contact channel (website, email, phone, HQ, LinkedIn)."""
+    """A public contact channel."""
 
-    label: str
-    value: str
-    source_id: int | None = None
+    label: str = Field(description="Website | Email | Phone | Headquarters | LinkedIn")
+    value: str = Field(description="The exact public value, e.g. an email or phone number.")
+    source_id: int | None = Field(default=None, description="Source ID supporting this contact.")
     url: str | None = None
 
 
 class TalkingPoint(BaseModel):
-    """A suggested first-meeting talking point grounded in research."""
+    """A suggested first-meeting talking point, grounded in research."""
 
-    title: str
-    rationale: str
-    source_ids: list[int] = Field(default_factory=list)
+    title: str = Field(description="Short headline for the talking point.")
+    rationale: str = Field(
+        default="",
+        description="2-3 sentences connecting a researched fact or news item to the meeting.",
+    )
+    source_ids: list[int] = Field(default_factory=list, description="Source IDs supporting this point.")
 
 
-class CompanyBrief(BaseModel):
-    """Structured one-page research brief for a company."""
+class RawBrief(BaseModel):
+    """The fields the LLM must return.
+
+    The JSON schema comes from this model, so adding a field here also adds it
+    to the prompt, validation, API response, and exporters.
+    """
+
+    overview: CitedFact = Field(
+        description="2-4 sentences: what the company does, its products, and its business model."
+    )
+    size: CitedFact = Field(
+        description="Headcount range, funding/revenue scale, or founding year if found."
+    )
+    locations: list[CitedFact] = Field(
+        default_factory=list, description="Headquarters and office locations."
+    )
+    recent_news: list[NewsItem] = Field(default_factory=list, description="Recent news items.")
+    decision_makers: list[DecisionMaker] = Field(
+        default_factory=list, description="Publicly listed leadership only."
+    )
+    contact_details: list[ContactDetail] = Field(
+        default_factory=list, description="Public contact channels."
+    )
+    talking_points: list[TalkingPoint] = Field(
+        default_factory=list, description="Exactly 3 first-meeting talking points."
+    )
+
+
+class CompanyBrief(RawBrief):
+    """The final object returned by the API and used by the exporters.
+
+    Content fields are inherited from ``RawBrief``, so they stay in sync.
+    """
 
     company_name: str
     generated_at: str
     meeting_context: str | None = None
-    overview: CitedFact
-    size: CitedFact
-    locations: list[CitedFact] = Field(default_factory=list)
-    recent_news: list[NewsItem] = Field(default_factory=list)
-    decision_makers: list[DecisionMaker] = Field(default_factory=list)
-    contact_details: list[ContactDetail] = Field(default_factory=list)
-    talking_points: list[TalkingPoint] = Field(default_factory=list)
     sources: list[SourceItem] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
 

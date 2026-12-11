@@ -1,6 +1,6 @@
 # Company Research Agent
 
-An AI-powered **Company Research Agent** built with **FastAPI**, **Serper Web & News Search**, and **OpenRouter (OpenAI-compatible LLMs)**. Enter any company name (and optional first-meeting context) to generate a source-grounded one-page executive brief with PDF, Excel (`.xlsx`), CSV, and optional Google Sheets export.
+An AI-powered **Company Research Agent** built with **FastAPI**, **Serper Web & News Search**, and the **OpenAI Python SDK** (pointed at OpenRouter or any OpenAI-compatible endpoint). Enter any company name (and optional first-meeting context) to generate a source-grounded one-page executive brief with PDF, Excel (`.xlsx`), CSV, and optional Google Sheets export.
 
 ## Features
 
@@ -19,16 +19,16 @@ An AI-powered **Company Research Agent** built with **FastAPI**, **Serper Web & 
 app/
   __init__.py
   config.py            # Environment & per-request credential resolution
-  models.py            # Pydantic schemas for briefs, citations, exports
+  models.py            # Pydantic schemas; RawBrief generates the LLM JSON schema
+  llm.py               # OpenAI SDK client + structured-output call (any provider)
   main.py              # FastAPI app, SSE stream, PDF/XLSX/CSV/webhook routes
   agent/
     search.py          # Serper web/news client + SSRF-safe HTML extractor
-    researcher.py      # Agent orchestrator, LLM call, citation verification
+    researcher.py      # Orchestrator: search -> synthesize -> verify -> brief
+    verifier.py        # Generic citation gate (drops unverified IDs/URLs)
     exporter.py        # PDF (fpdf2), Excel (.xlsx), and CSV generators
 static/
   index.html           # Single-page Tailwind CSS web interface
-tests/
-  test_agent.py        # Unit & API endpoint tests
 requirements.txt
 .env.example
 ```
@@ -56,11 +56,6 @@ requirements.txt
    uvicorn app.main:app --reload
    ```
    Open [http://127.0.0.1:8000](http://127.0.0.1:8000).
-
-4. Run automated tests:
-   ```bash
-   pytest -v
-   ```
 
 ## Deploying to Vercel
 

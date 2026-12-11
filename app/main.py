@@ -10,6 +10,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response, StreamingResponse
+from openai import APIError as LLMError
 
 from app.agent.exporter import (
     SHEET_HEADERS,
@@ -82,6 +83,8 @@ async def research_company(payload: ResearchRequest) -> CompanyBrief:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail=f"Upstream network error: {exc}") from exc
+    except LLMError as exc:
+        raise HTTPException(status_code=502, detail=f"LLM provider error: {exc}") from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Unexpected error: {exc}") from exc
 
